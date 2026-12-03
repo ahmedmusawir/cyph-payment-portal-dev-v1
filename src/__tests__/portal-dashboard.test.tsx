@@ -5,6 +5,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { DashboardView } from '@/components/portal/account/DashboardView';
 import { externalRedirect } from '@/services/portal/navigate';
+import { formatInstantCutoff } from '@/services/portal';
 
 const mockRouter = { push: jest.fn(), replace: jest.fn(), refresh: jest.fn() };
 jest.mock('next/navigation', () => ({ useRouter: () => mockRouter }));
@@ -155,7 +156,9 @@ describe('DashboardView — real subscription', () => {
     serve(overview({ subscription: subscription({ status: 'past_due' }), access: { state: 'grace', read_only: false, origin: 'stripe', grace_ends_at: '2026-11-20T09:30:00Z', cancel_scheduled: false, policy_version: 'p1' } }));
     render(<DashboardView page="dashboard" />);
     await screen.findByTestId('plan-summary');
-    expect(screen.getByTestId('dashboard-banners').textContent).toContain('Update your card by 20 Nov 2026 to avoid read-only access.');
+    // Customer feedback CF-03: the grace end is a cutoff, so it is the exact moment in the viewer's timezone, zone named.
+    expect(screen.getByTestId('dashboard-banners').textContent).toContain(`Update your card by ${formatInstantCutoff('2026-11-20T09:30:00Z')} to avoid read-only access.`);
+    expect(formatInstantCutoff('2026-11-20T09:30:00Z', 'America/Chicago')).toBe('20 Nov 2026, 3:30 AM CST');
     expect(screen.getByTestId('subscription-status').textContent).toBe('Past due');
   });
 

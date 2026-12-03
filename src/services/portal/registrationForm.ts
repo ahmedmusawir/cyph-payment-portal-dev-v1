@@ -33,6 +33,27 @@ export function validateOwnerForm(f: OwnerForm): FieldErrors {
   return e;
 }
 
+/**
+ * Customer feedback repair (CF-07, Director ruling D-4): the address, phone and software of a pharmacy, with exactly the
+ * signup rules and messages. Used by the signup pharmacy step (through validatePharmacyValues) and by Add a pharmacy,
+ * in the browser and again on the server, so a pharmacy added later is held to the same standard as the first.
+ */
+export type StoreDetails = Pick<PharmacyValues, 'street' | 'city' | 'state' | 'zip' | 'phone' | 'software' | 'softwareOther'>;
+export const EMPTY_STORE_DETAILS: StoreDetails = { street: '', city: '', state: '', zip: '', phone: '', software: '', softwareOther: '' };
+export function validateStoreDetails(f: StoreDetails): FieldErrors {
+  const e: FieldErrors = {};
+  if (!between(f.street, 2, 160)) e.street = 'Enter the street address.';
+  if (!between(f.city, 2, 80)) e.city = 'Enter the city.';
+  if (!/^[A-Za-z]{2}$/.test(f.state.trim())) e.state = 'Choose the state.';
+  if (!/^[0-9]{5}(-[0-9]{4})?$/.test(f.zip.trim())) e.zip = 'Enter the 5-digit ZIP code.';
+  if (!PHONE.test(f.phone.trim())) e.phone = 'Enter the store phone number.';
+  if (!SOFTWARE.includes(f.software)) e.software = 'Choose the pharmacy software.';
+  else if (f.software === 'Other' && !between(f.softwareOther, 1, 80)) e.softwareOther = 'Enter the software name.';
+  return e;
+}
+/** What is stored as the software: Liberty, Pioneer, or the name typed for "Other" (the signup rule). */
+export const storedSoftware = (f: Pick<StoreDetails, 'software' | 'softwareOther'>): string => (f.software === 'Other' ? f.softwareOther.trim() || 'Other' : f.software);
+
 export function validatePharmacyValues(f: PharmacyValues): FieldErrors {
   const e: FieldErrors = {};
   if (!between(f.name, 2, 120)) e.name = 'Enter the pharmacy name.';
@@ -78,6 +99,27 @@ export function toPharmacyInput(f: PharmacyValues): PharmacyInput {
     software: f.software as PharmacySoftware,
     ...(f.software === 'Other' && f.softwareOther.trim() ? { softwareOther: f.softwareOther.trim() } : {}),
   };
+}
+
+/**
+ * Customer feedback repair (CF-13). Which of the errors on screen are still true after an edit.
+ *
+ * Errors are first shown by a failed submit. From then on, as the person edits:
+ *   - an error this page computed itself is recomputed from the form as it now stands: it goes as soon as the condition
+ *     is met and its wording follows the current problem. An error is never ADDED while typing; new ones wait for submit;
+ *   - an error the SERVER gave for a field (for example "this NPI can't be registered") is the server's judgement of the
+ *     value it was sent. It stays until that same field is edited, and is not erased by edits elsewhere. Once the field is
+ *     edited the server has not judged the new value, so only this page's own check of it remains.
+ * Page-level notices (a save that failed, a payment or sign-in problem) are not field errors and are not handled here.
+ */
+export function reconcileErrors(shown: FieldErrors, now: FieldErrors, server: ReadonlySet<string> = new Set(), edited: ReadonlySet<string> = new Set()): { errors: FieldErrors; server: Set<string> } {
+  const errors: FieldErrors = {};
+  const stillServer = new Set<string>();
+  for (const [key, message] of Object.entries(shown)) {
+    if (server.has(key) && !edited.has(key)) { errors[key] = message; stillServer.add(key); }
+    else if (key in now) errors[key] = now[key];
+  }
+  return { errors, server: stillServer };
 }
 
 /** Server field errors are keyed `owner.email` / `pharmacy.npi`; the forms use the bare field name. */

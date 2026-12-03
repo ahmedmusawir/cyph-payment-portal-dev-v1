@@ -16,7 +16,7 @@ import { Pill, type PillTone } from "../Pill";
 import { STORE_PILL, SUBSCRIPTION_PILL } from "./status";
 import { StoreRemovalControl } from "./StoreRemovalControl";
 import { OwedBookLink, OwnerOnlyNotice } from "./OwnerOnlyNotice";
-import { externalRedirect, formatDate, portalApi } from "@/services/portal";
+import { externalRedirect, formatInstantCutoff, formatInstantDate, portalApi } from "@/services/portal";
 import type { BillingOverview, BillingOverviewResponse, PaymentMethodState } from "@/types/portal/api";
 
 type Store = BillingOverview["stores"][number];
@@ -27,7 +27,10 @@ type View =
   | { kind: "ready"; data: BillingOverviewResponse };
 
 const words = (v: string) => v.replace(/_/g, " ");
-const date = (v: string | null | undefined) => (v ? formatDate(v) : "");
+// CF-03: every value here is a stored instant. `date` is its day in the viewer's timezone (renewal, paid through);
+// `cutoff` is the exact moment with the timezone named (removal, cancellation end, grace end).
+const date = (v: string | null | undefined) => formatInstantDate(v);
+const cutoff = (v: string | null | undefined) => formatInstantCutoff(v);
 
 function pillFor<K extends string>(map: Record<K, { tone: PillTone; label: string }>, value: string | null): { tone: PillTone; label: string } {
   if (value && value in map) return map[value as K];
@@ -232,7 +235,7 @@ export function DashboardView({ page }: { page: "dashboard" | "billing" }) {
         ) : null}
         {real && access.state === "grace" ? (
           <Alert tone="warning" title="We couldn't collect your last payment" action={manageButton("Update your card", "grace-update-card")}>
-            {access.grace_ends_at ? `Update your card by ${date(access.grace_ends_at)} to avoid read-only access.` : "Update your card to avoid read-only access."}
+            {access.grace_ends_at ? `Update your card by ${cutoff(access.grace_ends_at)} to avoid read-only access.` : "Update your card to avoid read-only access."}
           </Alert>
         ) : null}
         {real && access.state === "read_only" ? (
@@ -246,7 +249,7 @@ export function DashboardView({ page }: { page: "dashboard" | "billing" }) {
         {cancelScheduled ? (
           <Alert
             tone="info"
-            title={sub?.paid_through ? `Your subscription ends on ${date(sub.paid_through)}` : "Your subscription is set to end"}
+            title={sub?.paid_through ? `Your subscription ends on ${cutoff(sub.paid_through)}` : "Your subscription is set to end"}
             action={
               <Button type="button" variant="outline" disabled={working} onClick={undoCancel} aria-busy={busy === "undo" || undefined} data-testid="undo-cancel">
                 {busy === "undo" ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Undoing cancellation…</> : "Undo cancellation"}
@@ -309,7 +312,7 @@ export function DashboardView({ page }: { page: "dashboard" | "billing" }) {
                   <dd className="text-2xl font-bold tabular-nums text-heading" data-testid="store-count">{sub.quantity ?? "—"}</dd>
                   {leaving.length > 0 ? (
                     <p className="text-xs text-muted-foreground" data-testid="leaving-note">
-                      {leaving.length === 1 ? `1 pharmacy leaves on ${date(leaving[0].removal_effective_at ?? null)}` : `${leaving.length} pharmacies leave at the end of this period`}
+                      {leaving.length === 1 ? `1 pharmacy leaves on ${cutoff(leaving[0].removal_effective_at ?? null)}` : `${leaving.length} pharmacies leave at the end of this period`}
                     </p>
                   ) : null}
                 </div>

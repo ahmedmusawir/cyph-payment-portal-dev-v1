@@ -17,6 +17,7 @@ import { useRegistrationDraft } from "./useRegistrationDraft";
 import {
   ownerFromDraft,
   pharmacyFromDraft,
+  reconcileErrors,
   portalApi,
   registrationSession,
   splitFieldErrors,
@@ -45,6 +46,9 @@ export function PharmacyStepView() {
   const session = useRegistrationSession();
   const [form, setForm] = useState<PharmacyForm | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // CF-13: which of the errors on screen came from the server (its judgement of a submitted value), as opposed to this
+  // page's own checks. A server error stays until that same field is edited; see reconcileErrors.
+  const [serverErrors, setServerErrors] = useState<ReadonlySet<string>>(new Set());
   const [notice, setNotice] = useState<Notice | null>(null);
   const [saving, setSaving] = useState(false);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -83,6 +87,7 @@ export function PharmacyStepView() {
     setNotice(null);
     const found = validatePharmacyValues(values(form));
     setErrors(found);
+    setServerErrors(new Set());
     if (Object.keys(found).length) {
       setFocus({ n: Date.now(), target: "summary" });
       return;
@@ -105,9 +110,11 @@ export function PharmacyStepView() {
     if (result.code === "npi_unavailable") {
       // Deliberately neutral server wording, shown as-is on the field.
       setErrors({ npi: result.message });
+      setServerErrors(new Set(["npi"]));
       setFocus({ n: Date.now(), target: "summary" });
     } else if (Object.keys(split.pharmacy).length) {
       setErrors(split.pharmacy);
+      setServerErrors(new Set(Object.keys(split.pharmacy)));
       setFocus({ n: Date.now(), target: "summary" });
     } else if (Object.keys(split.owner).length) {
       setNotice({ title: "Your owner details need another look", body: result.message, link: { href: "/register/owner", label: "Go to owner details" } });
@@ -119,6 +126,16 @@ export function PharmacyStepView() {
       setNotice({ title: "We couldn't save your details", body: `${result.message} What you typed is kept on this page.` });
       setFocus({ n: Date.now(), target: "notice" });
     }
+  }
+
+  // Each edit recomputes the errors already on screen (never adds one). The save notice above the form is a page-level
+  // failure, not a field error, and is left alone until the next submit.
+  function change(next: PharmacyForm) {
+    const edited = new Set((Object.keys(next) as (keyof PharmacyForm)[]).filter((k) => !form || next[k] !== form[k]) as string[]);
+    setForm(next);
+    if (!Object.keys(errors).length) return;
+    const r = reconcileErrors(errors, validatePharmacyValues(values(next)), serverErrors, edited);
+    setErrors(r.errors); setServerErrors(r.server);
   }
 
   function back() {
@@ -146,7 +163,7 @@ export function PharmacyStepView() {
 
       <form className="mt-6 space-y-6" noValidate onSubmit={submit}>
         <RequiredNote />
-        <PharmacyFields form={form} onChange={setForm} errors={errors} ownerName={ownerName} context="signup" />
+        <PharmacyFields form={form} onChange={change} errors={errors} ownerName={ownerName} context="signup" />
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Button type="button" variant="outline" onClick={back} disabled={saving}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />

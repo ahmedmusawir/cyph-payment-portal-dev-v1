@@ -23,6 +23,8 @@ export function ConfirmSignIn({ csrf }: { csrf: string }) {
   return (
     <Frame eyebrow="Account & Billing" title="Finish signing in">
       <p className="text-sm text-muted-foreground">You opened a sign-in link. Press the button to sign in on this browser. The link works once.</p>
+      {/* Customer feedback (UX-001, Director ruling D-8): the step stays and says why. The button keeps its name. */}
+      <p className="text-sm text-muted-foreground" data-testid="confirm-why">This extra step is deliberate: email security scanners often open links automatically, and the button makes sure only you can use yours.</p>
       <form method="post" action="/api/auth/confirm" className="pb-card p-4 sm:p-5">
         <input type="hidden" name="csrf" value={csrf} />
         <button type="submit" className={buttonClass} data-testid="confirm-sign-in">Sign in</button>

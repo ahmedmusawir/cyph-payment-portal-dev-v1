@@ -20,14 +20,22 @@ import { PageContainer } from "../Loading";
 import { PageHeader } from "../PageHeader";
 import { owedBookHandoffHref } from "../brand";
 import { LayoutMode } from "../layoutMode";
+import { EMPTY_STORE_DETAILS, formatInstantCutoff, US_STATE_OPTIONS, validateStoreDetails, type StoreDetails } from "@/services/portal";
 
 type Quote = { quoteId: string; amountCents: number; periodEnd: string; quoteExpiresAt: string; nextRenewalCents: number; consentCopyVersion: string; storeName: string; npi: string; discountExplanation: string };
+// CF-07 (D-4): the address, phone and software asked for at signup are asked for here too, with the same rules. They
+// describe the pharmacy; the price still comes only from the server.
+const SOFTWARE_OPTIONS = ["Liberty", "Pioneer", "Other"] as const;
+const SELECT_CLASS = "flex h-11 w-full rounded-md border border-input bg-card px-2.5 text-[15px] text-foreground aria-[invalid=true]:border-2 aria-[invalid=true]:border-destructive";
+type FieldKey = "storeName" | "npi" | "ncpdp" | keyof StoreDetails;
 type PaymentIssue = "none" | "processing" | "authentication_required" | "declined" | "no_payment_method" | "unknown";
 type Status = { operationId: string; kind?: string; state: string; errorCode: string | null; paymentDeadline: string | null; amountCents: number | null; paymentRequired: boolean;
   paymentIssue?: PaymentIssue; hostedPaymentUrl: string | null; businessId: string | null; storeName: string | null };
 type Busy = "quote" | "confirm" | "abandon" | "check" | null;
 const usd = (c: number) => `$${(c / 100).toFixed(2)}`;
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : "");
+// CF-03: quote expiry, the period end and the payment deadline are instants; shown as the exact moment in the viewer's
+// timezone with the zone named (they were local date and time before, without saying which zone).
+const when = (iso: string | null) => formatInstantCutoff(iso);
 async function post<T>(url: string, body: unknown): Promise<{ ok: true; data: T } | { ok: false; message: string; fieldErrors?: Record<string, string> }> {
   try {
     const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -67,6 +75,7 @@ export function AddStoreFlow() {
 
 function AddStoreFlowContent() {
   const [storeName, setStoreName] = useState(""); const [npi, setNpi] = useState(""); const [ncpdp, setNcpdp] = useState("");
+  const [details, setDetails] = useState<StoreDetails>(EMPTY_STORE_DETAILS);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [consent, setConsent] = useState({ terms: false, recurring: false, immediate: false });
   const [status, setStatus] = useState<Status | null>(null);
@@ -116,9 +125,26 @@ function AddStoreFlowContent() {
     return () => { cancelled = true; };
   }, [refresh, show]);
 
+  // CF-13: a field message from the last "See the price" is the server's verdict on the value that was sent. Editing
+  // that field removes its message (the new value has not been judged); other fields' messages stay. When the last one
+  // goes, the summary line that only repeated them goes with it. A refusal that is not about a field (billing state, a
+  // store change in progress) carries no field messages and is left in place until the next submit. This runs only on the
+  // details form: a payment or bank-confirmation problem is shown later, with no input to edit, and is never cleared here.
+  const edit = (field: FieldKey, apply: () => void) => {
+    apply();
+    setError((prev) => {
+      if (!prev?.fieldErrors?.[field]) return prev;
+      const rest = Object.fromEntries(Object.entries(prev.fieldErrors).filter(([k]) => k !== field));
+      return Object.keys(rest).length ? { ...prev, fieldErrors: rest } : null;
+    });
+  };
+
   const getQuote = async () => {
+    // The same checks the server makes, first here so a slip is shown without a round trip. The server decides regardless.
+    const slips = validateStoreDetails(details);
+    if (Object.keys(slips).length) { setError({ message: "Check the highlighted fields and try again.", fieldErrors: slips }); return; }
     setBusy("quote"); setError(null);
-    const r = await post<Quote>("/api/stores/add/quote", { storeName, npi, ...(ncpdp ? { ncpdp } : {}) });
+    const r = await post<Quote>("/api/stores/add/quote", { storeName, npi, ...(ncpdp ? { ncpdp } : {}), ...details });
     setBusy(null);
     if (r.ok) { setQuote(r.data); intent.current = newIntent(); setConsent({ terms: false, recurring: false, immediate: false }); } else setError(r);
   };
@@ -172,9 +198,33 @@ function AddStoreFlowContent() {
 
       {!quote && !status && (
         <form className="mt-6 space-y-4 pb-card p-4 sm:p-5" onSubmit={(e) => { e.preventDefault(); if (!busy) void getQuote(); }} data-testid="add-store-form">
-          <div className="space-y-1"><Label htmlFor="sn">Pharmacy name</Label><Input ref={nameRef} id="sn" value={storeName} onChange={(e) => setStoreName(e.target.value)} required maxLength={200} aria-invalid={!!error?.fieldErrors?.storeName} />{error?.fieldErrors?.storeName && <p className="text-sm text-destructive">{error.fieldErrors.storeName}</p>}</div>
-          <div className="space-y-1"><Label htmlFor="npi">NPI</Label><Input ref={npiRef} id="npi" inputMode="numeric" value={npi} onChange={(e) => setNpi(e.target.value.replace(/\D/g, "").slice(0, 10))} required aria-invalid={!!error?.fieldErrors?.npi} />{error?.fieldErrors?.npi && <p className="text-sm text-destructive">{error.fieldErrors.npi}</p>}</div>
-          <div className="space-y-1"><Label htmlFor="ncpdp">NCPDP (optional)</Label><Input ref={ncpdpRef} id="ncpdp" inputMode="numeric" value={ncpdp} onChange={(e) => setNcpdp(e.target.value.replace(/\D/g, "").slice(0, 7))} /></div>
+          {/* CF-12/CF-13: each message is tied to its field (aria-describedby), and NCPDP now shows its own message too. */}
+          <div className="space-y-1"><Label htmlFor="sn">Pharmacy name</Label><Input ref={nameRef} id="sn" value={storeName} onChange={(e) => edit("storeName", () => setStoreName(e.target.value))} required maxLength={200} aria-invalid={!!error?.fieldErrors?.storeName} aria-describedby={error?.fieldErrors?.storeName ? "sn-err" : undefined} />{error?.fieldErrors?.storeName && <p id="sn-err" className="text-sm text-destructive">{error.fieldErrors.storeName}</p>}</div>
+          <div className="space-y-1"><Label htmlFor="npi">NPI</Label><Input ref={npiRef} id="npi" inputMode="numeric" value={npi} onChange={(e) => edit("npi", () => setNpi(e.target.value.replace(/\D/g, "").slice(0, 10)))} required aria-invalid={!!error?.fieldErrors?.npi} aria-describedby={error?.fieldErrors?.npi ? "npi-err" : undefined} />{error?.fieldErrors?.npi && <p id="npi-err" className="text-sm text-destructive">{error.fieldErrors.npi}</p>}</div>
+          <div className="space-y-1"><Label htmlFor="ncpdp">NCPDP (optional)</Label><Input ref={ncpdpRef} id="ncpdp" inputMode="numeric" value={ncpdp} onChange={(e) => edit("ncpdp", () => setNcpdp(e.target.value.replace(/\D/g, "").slice(0, 7)))} aria-invalid={!!error?.fieldErrors?.ncpdp} aria-describedby={error?.fieldErrors?.ncpdp ? "ncpdp-err" : undefined} />{error?.fieldErrors?.ncpdp && <p id="ncpdp-err" className="text-sm text-destructive">{error.fieldErrors.ncpdp}</p>}</div>
+          <fieldset className="space-y-4" data-testid="add-store-details">
+            <legend className="text-sm font-medium text-foreground">Pharmacy address and contact</legend>
+            {([["street", "Street address", "street-address"], ["city", "City", "address-level2"]] as const).map(([k, label, auto]) => (
+              <div className="space-y-1" key={k}><Label htmlFor={`as-${k}`}>{label}</Label><Input id={`as-${k}`} value={details[k]} autoComplete={auto} onChange={(e) => edit(k, () => setDetails((d) => ({ ...d, [k]: e.target.value })))} required aria-invalid={!!error?.fieldErrors?.[k]} aria-describedby={error?.fieldErrors?.[k] ? `as-${k}-err` : undefined} />{error?.fieldErrors?.[k] && <p id={`as-${k}-err`} className="text-sm text-destructive">{error.fieldErrors[k]}</p>}</div>
+            ))}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1"><Label htmlFor="as-state">State</Label>
+                <select id="as-state" className={SELECT_CLASS} value={details.state} onChange={(e) => edit("state", () => setDetails((d) => ({ ...d, state: e.target.value })))} required aria-invalid={!!error?.fieldErrors?.state} aria-describedby={error?.fieldErrors?.state ? "as-state-err" : undefined}>
+                  <option value="">Choose…</option>{US_STATE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>{error?.fieldErrors?.state && <p id="as-state-err" className="text-sm text-destructive">{error.fieldErrors.state}</p>}</div>
+              <div className="space-y-1"><Label htmlFor="as-zip">ZIP</Label><Input id="as-zip" inputMode="numeric" maxLength={10} autoComplete="postal-code" value={details.zip} onChange={(e) => edit("zip", () => setDetails((d) => ({ ...d, zip: e.target.value })))} required aria-invalid={!!error?.fieldErrors?.zip} aria-describedby={error?.fieldErrors?.zip ? "as-zip-err" : undefined} />{error?.fieldErrors?.zip && <p id="as-zip-err" className="text-sm text-destructive">{error.fieldErrors.zip}</p>}</div>
+            </div>
+            <div className="space-y-1"><Label htmlFor="as-phone">Store phone</Label><Input id="as-phone" type="tel" inputMode="tel" value={details.phone} onChange={(e) => edit("phone", () => setDetails((d) => ({ ...d, phone: e.target.value })))} required aria-invalid={!!error?.fieldErrors?.phone} aria-describedby={error?.fieldErrors?.phone ? "as-phone-err" : undefined} />{error?.fieldErrors?.phone && <p id="as-phone-err" className="text-sm text-destructive">{error.fieldErrors.phone}</p>}</div>
+            <div className="space-y-1"><Label htmlFor="as-software">Pharmacy software</Label>
+              <select id="as-software" className={SELECT_CLASS} value={details.software} onChange={(e) => edit("software", () => setDetails((d) => ({ ...d, software: e.target.value })))} required aria-invalid={!!error?.fieldErrors?.software} aria-describedby={error?.fieldErrors?.software ? "as-software-err" : "as-software-help"}>
+                <option value="">Choose…</option>{SOFTWARE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+              </select>
+              <p id="as-software-help" className="text-xs text-muted-foreground">We never ask for your software password here.</p>
+              {error?.fieldErrors?.software && <p id="as-software-err" className="text-sm text-destructive">{error.fieldErrors.software}</p>}</div>
+            {details.software === "Other" ? (
+              <div className="space-y-1"><Label htmlFor="as-softwareOther">Software name</Label><Input id="as-softwareOther" maxLength={80} value={details.softwareOther} onChange={(e) => edit("softwareOther", () => setDetails((d) => ({ ...d, softwareOther: e.target.value })))} required aria-invalid={!!error?.fieldErrors?.softwareOther} aria-describedby={error?.fieldErrors?.softwareOther ? "as-softwareOther-err" : undefined} />{error?.fieldErrors?.softwareOther && <p id="as-softwareOther-err" className="text-sm text-destructive">{error.fieldErrors.softwareOther}</p>}</div>
+            ) : null}
+          </fieldset>
           <Button type="submit" disabled={busy !== null || !hydrated} aria-busy={busy === "quote"}><BusyLabel busy={busy === "quote"} busyText="Calculating price…">See the price</BusyLabel></Button>
         </form>
       )}
@@ -189,6 +239,9 @@ function AddStoreFlowContent() {
             <dt className="text-muted-foreground">Price valid until</dt><dd className="text-foreground">{when(quote.quoteExpiresAt)}</dd>
           </dl>
           <p className="text-sm text-muted-foreground">{quote.discountExplanation}</p>
+          <p className="text-sm text-foreground" data-testid="quote-details">
+            {details.street}, {details.city}, {details.state} {details.zip} · {details.phone} · {details.software === "Other" ? details.softwareOther || "Other" : details.software}
+          </p>
           <fieldset className="space-y-2 text-sm text-foreground" disabled={busy !== null}>
             <legend className="font-medium">To add this store, confirm:</legend>
             <label className="flex gap-2"><input type="checkbox" checked={consent.terms} onChange={(e) => setConsent({ ...consent, terms: e.target.checked })} /> I agree to the subscription terms for an additional store.</label>

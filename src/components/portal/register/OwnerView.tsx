@@ -14,6 +14,7 @@ import { useRegistrationDraft } from "./useRegistrationDraft";
 import {
   OWNER_DECLARATION,
   ownerFromDraft,
+  reconcileErrors,
   registrationSession,
   useRegistrationSession,
   validateOwnerForm,
@@ -50,7 +51,14 @@ export function OwnerView() {
 
   if (loading || !form) return <PageContainer><ViewSkeleton /></PageContainer>;
 
-  const set = (k: Exclude<keyof OwnerForm, "ownerDeclarationAccepted">) => (v: string) => setForm({ ...form, [k]: v });
+  // CF-13: once a submit has shown errors, each edit recomputes them, so a satisfied condition clears its own message
+  // (ticking the declaration clears the declaration error; unticking and submitting shows it again). No error is added
+  // while typing, and Continue still validates everything.
+  const update = (next: OwnerForm) => {
+    setForm(next);
+    if (Object.keys(errors).length) setErrors(reconcileErrors(errors, validateOwnerForm(next)).errors);
+  };
+  const set = (k: Exclude<keyof OwnerForm, "ownerDeclarationAccepted">) => (v: string) => update({ ...form, [k]: v });
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -108,7 +116,7 @@ export function OwnerView() {
               type="checkbox"
               className="mt-0.5 h-5 w-5 shrink-0"
               checked={form.ownerDeclarationAccepted}
-              onChange={(e) => setForm({ ...form, ownerDeclarationAccepted: e.target.checked })}
+              onChange={(e) => update({ ...form, ownerDeclarationAccepted: e.target.checked })}
               aria-required="true"
               aria-invalid={errors.ownerDeclaration ? true : undefined}
               aria-describedby={["owner-declaration-help", errors.ownerDeclaration ? "owner-declaration-err" : null].filter(Boolean).join(" ")}

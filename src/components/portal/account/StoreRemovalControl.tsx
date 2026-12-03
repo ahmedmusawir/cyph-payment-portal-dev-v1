@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { formatDate } from "@/services/portal";
+import { formatInstantCutoff, formatInstantDate } from "@/services/portal";
 import { BusyLabel } from "../BusyLabel";
 
 export function StoreRemovalControl({ storeId, storeName, periodEnd, removalEffectiveAt, onChanged }: {
@@ -18,7 +18,9 @@ export function StoreRemovalControl({ storeId, storeName, periodEnd, removalEffe
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const intent = useRef(`rm_${crypto.randomUUID().replace(/-/g, "")}`);
-  const endDate = periodEnd ? formatDate(periodEnd) : null;
+  // CF-03: the period end is an instant. The day is the viewer's own; the exact cutoff names the timezone.
+  const endDate = periodEnd ? formatInstantDate(periodEnd) : null;
+  const endCutoff = periodEnd ? formatInstantCutoff(periodEnd) : null;
   const act = async (undo: boolean) => {
     if (busy) return;
     setBusy(undo ? "undo" : "remove"); setMessage(null);
@@ -31,13 +33,13 @@ export function StoreRemovalControl({ storeId, storeName, periodEnd, removalEffe
     intent.current = `rm_${crypto.randomUUID().replace(/-/g, "")}`;
     if (!res || !res.ok) { setMessage(json?.message ?? "That did not work. Nothing changed; try again."); return; }
     const state = json?.data?.state;
-    setMessage(state === "completed" ? (undo ? `${storeName} stays on your account.` : `Removal scheduled${endDate ? ` for ${endDate}` : ""}.`) : state === "attention" ? "We need to check this change; support has been alerted." : "Processing…");
+    setMessage(state === "completed" ? (undo ? `${storeName} stays on your account.` : `Removal scheduled${endCutoff ? ` for ${endCutoff}` : ""}.`) : state === "attention" ? "We need to check this change; support has been alerted." : "Processing…");
     onChanged();
   };
   return (
     <span className="flex min-w-0 max-w-full flex-col items-start gap-1">
       {removalEffectiveAt ? (<>
-        <span className="text-xs text-muted-foreground">Leaves on {formatDate(removalEffectiveAt)}</span>
+        <span className="text-xs text-muted-foreground" data-testid={`leaves-on-${storeId}`}>Leaves on {formatInstantCutoff(removalEffectiveAt)}</span>
         <Button type="button" size="sm" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal py-1 text-left" disabled={busy !== null} aria-busy={busy === "undo"} onClick={() => void act(true)} data-testid={`undo-removal-${storeId}`}>
           <BusyLabel busy={busy === "undo"} busyText="Keeping store…">Keep this store</BusyLabel>
         </Button>
@@ -50,7 +52,7 @@ export function StoreRemovalControl({ storeId, storeName, periodEnd, removalEffe
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {storeName}{endDate ? ` on ${endDate}` : " at the end of this billing period"}?</AlertDialogTitle>
             <AlertDialogDescription>
-              {storeName} stays fully usable until {endDate ?? "the end of the current billing period"}. After that its people lose access and it is no longer billed. No refund or credit is given for the current period. Until then you can undo this with &quot;Keep this store&quot;.
+              {storeName} stays fully usable until {endCutoff ?? "the end of the current billing period"}. After that its people lose access and it is no longer billed. No refund or credit is given for the current period. Until then you can undo this with &quot;Keep this store&quot;.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

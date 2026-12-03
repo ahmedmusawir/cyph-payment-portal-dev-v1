@@ -73,7 +73,7 @@ import { OwnerOnlyNotice } from '@/components/portal/account/OwnerOnlyNotice';
 const post = (path: string, body: unknown) => new NextRequest(`${ownOrigin()}${path}`, { method: 'POST', headers: { origin: ownOrigin(), 'content-type': 'application/json' }, body: JSON.stringify(body) });
 const KEY = 'intent_key_0123456789';
 const calls: Record<string, () => Promise<Response>> = {
-  quote: () => quote(post('/api/stores/add/quote', { storeName: 'Stark Test Pharmacy 04', npi: '1234567893' })),
+  quote: () => quote(post('/api/stores/add/quote', { storeName: 'Stark Test Pharmacy 04', npi: '1234567893', street: '12 River Rd', city: 'Plano', state: 'TX', zip: '75001', phone: '(555) 010-0146', software: 'Liberty' })),   // CF-07: the details are required, as at signup
   confirm: () => confirm(post('/api/stores/add/confirm', { quoteId: QUOTE, intentKey: KEY, consentTerms: true, consentRecurring: true, consentImmediate: true })),
   status: () => status(post('/api/stores/add/status', { operationId: OWN_OP })),
   abandon: () => abandon(post('/api/stores/add/abandon', { operationId: OWN_OP })),

@@ -8,16 +8,20 @@ export { registrationSession, useRegistrationSession, REGISTRATION_SESSION_KEY }
 export {
   draftIsComplete,
   EMPTY_OWNER,
+  EMPTY_STORE_DETAILS,
   EMPTY_PHARMACY,
   ownerFromDraft,
   pharmacyFromDraft,
+  reconcileErrors,
   splitFieldErrors,
+  storedSoftware,
   toOwnerInput,
   toPharmacyInput,
   validateOwnerForm,
   validatePharmacyValues,
+  validateStoreDetails,
 } from './registrationForm';
-export type { FieldErrors, OwnerForm, PharmacyValues } from './registrationForm';
-export { formatDate, formatTime, formatUsd } from './format';
+export type { FieldErrors, OwnerForm, PharmacyValues, StoreDetails } from './registrationForm';
+export { formatDate, formatInstantCutoff, formatInstantDate, formatTime, formatUsd } from './format';
 export { OWNER_DECLARATION, US_STATE_OPTIONS } from './reference';
 export { normalizeNpi, NPI_MESSAGES } from './npi';

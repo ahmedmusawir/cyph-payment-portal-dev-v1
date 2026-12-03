@@ -34,6 +34,9 @@ import { admin } from '@/server/db';
 import { advanceStoreOperation, confirmAddStore, quoteAddStore, requestLifecycle, storeOperationStatus, abandonAddStore, loadStoreOperation } from '@/server/storeOperations';
 import { reserveForTest, settleForTest } from './apbm007b-ledger';
 
+// Customer feedback repair (CF-07, RB-2): the quote step now requires the pharmacy's address, phone and software.
+const CF_DETAILS = { address: '12 River Rd', city: 'Plano', state: 'TX', zip: '75001', phone: '(555) 010-0146', software: 'Liberty' };
+
 const RUN = `apbm007b-itest-${Date.now()}`;
 const s = new Stripe(process.env.STRIPE_SECRET_KEY as string, { apiVersion: '2026-04-22.dahlia', maxNetworkRetries: 0 });
 const MARK = { apbm_run: 'apbm007b_e2', apbm_probe_run: RUN, apbm_db: 'scratch' };
@@ -99,7 +102,7 @@ const opInvoices = async (opId: string) => (await s.invoices.list({ customer: ct
 const qty = async () => (await s.subscriptions.retrieve(ctx.sub as string)).items.data[0].quantity;
 
 it('happy path: quote = invoice, pay once, quantity +1 with no proration, one active store', async () => {
-  const q = await quoteAddStore(userClient(), { storeName: `${RUN} added`, npi: freshNpi(), ncpdp: null });
+  const q = await quoteAddStore(userClient(), { storeName: `${RUN} added`, npi: freshNpi(), ncpdp: null, details: CF_DETAILS });
   expect(q.amountCents).toBeGreaterThanOrEqual(4800); expect(q.amountCents).toBeLessThanOrEqual(4900);
   expect(q.nextRenewalCents).toBe(14800);
   const key = intent();
@@ -120,7 +123,7 @@ it('happy path: quote = invoice, pay once, quantity +1 with no proration, one ac
 }, 120_000);
 
 it('paid but activation lost: the next advance converges with no second charge', async () => {
-  const q = await quoteAddStore(userClient(), { storeName: `${RUN} recovered`, npi: freshNpi(), ncpdp: null });
+  const q = await quoteAddStore(userClient(), { storeName: `${RUN} recovered`, npi: freshNpi(), ncpdp: null, details: CF_DETAILS });
   failActivationOnce = true;
   const st = await stripeMut('itest confirm with injected activation loss', { invoice_create: 1, invoiceitem_create: 1, invoice_finalize: 1, invoice_pay_or_hosted: 1, payment_attempts: 1, payment_attempt_cents: q.amountCents, subscription_mutations: 1 },
     () => confirmAddStore(userClient(), { quoteId: q.quoteId, intentKey: intent() }));
@@ -137,7 +140,7 @@ it('decline then owner abandon: invoice voided and verified, no store, quantity 
   const fail = await stripeMut('itest attach failing card', { payment_method_attach: 1 }, () => s.paymentMethods.attach('pm_card_chargeCustomerFail', { customer: ctx.customer as string }));
   await stripeMut('itest default failing', { default_card_changes: 1 }, () => s.customers.update(ctx.customer as string, { invoice_settings: { default_payment_method: fail.id } }));
   const before = await s.subscriptions.retrieve(ctx.sub as string);
-  const q = await quoteAddStore(userClient(), { storeName: `${RUN} declined`, npi: freshNpi(), ncpdp: null });
+  const q = await quoteAddStore(userClient(), { storeName: `${RUN} declined`, npi: freshNpi(), ncpdp: null, details: CF_DETAILS });
   const st = await stripeMut('itest confirm (declined)', { invoice_create: 1, invoiceitem_create: 1, invoice_finalize: 1, invoice_pay_or_hosted: 1, payment_attempts: 1, payment_attempt_cents: q.amountCents },
     () => confirmAddStore(userClient(), { quoteId: q.quoteId, intentKey: intent() }));
   expect(st.state).toBe('payment_pending'); expect(st.paymentRequired).toBe(true);
@@ -159,7 +162,7 @@ it('decline then owner abandon: invoice voided and verified, no store, quantity 
 it('deadline expiry by the job path: open invoice voided and verified before release', async () => {
   const auth = await stripeMut('itest attach 3DS-required card', { payment_method_attach: 1 }, () => s.paymentMethods.attach('pm_card_authenticationRequired', { customer: ctx.customer as string }));
   await stripeMut('itest default 3DS', { default_card_changes: 1 }, () => s.customers.update(ctx.customer as string, { invoice_settings: { default_payment_method: auth.id } }));
-  const q = await quoteAddStore(userClient(), { storeName: `${RUN} expired`, npi: freshNpi(), ncpdp: null });
+  const q = await quoteAddStore(userClient(), { storeName: `${RUN} expired`, npi: freshNpi(), ncpdp: null, details: CF_DETAILS });
   const st = await stripeMut('itest confirm (requires action)', { invoice_create: 1, invoiceitem_create: 1, invoice_finalize: 1, invoice_pay_or_hosted: 1, payment_attempts: 1, payment_attempt_cents: q.amountCents },
     () => confirmAddStore(userClient(), { quoteId: q.quoteId, intentKey: intent() }));
   expect(st.state).toBe('payment_pending'); expect(st.hostedPaymentUrl).toMatch(/^https:\/\/invoice\.stripe\.com\//);

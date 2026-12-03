@@ -23,6 +23,10 @@ function serve(routes: Record<string, unknown>) {
 }
 beforeEach(() => { calls = []; sessionStorage.clear(); });
 
+const fillDetails = () => {   // CF-07 (D-4): the add form asks for the same address, phone and software as signup
+  const put = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  put(/Street address/, '12 River Rd'); put(/^City/, 'Plano'); put(/^State/, 'TX'); put(/^ZIP/, '75001'); put(/Store phone/, '(555) 010-0146'); put(/Pharmacy software/, 'Liberty');
+};
 describe('AddStoreFlow recovery and payment states', () => {
   it('resumes the owner\'s unresolved Add Store from the server after a reload and explains a declined card with a new-tab Stripe button', async () => {
     serve({ '/api/stores/operations': [{ id: OP, kind: 'store_add', state: 'payment_pending' }], '/api/stores/add/status': status({}) });
@@ -64,6 +68,7 @@ describe('AddStoreFlow recovery and payment states', () => {
     await act(async () => { await Promise.resolve(); });
     fireEvent.change(screen.getByLabelText('Pharmacy name'), { target: { value: 'S2' } });
     fireEvent.change(screen.getByLabelText('NPI'), { target: { value: '1003000043' } });
+    fillDetails();
     await act(async () => { fireEvent.submit(screen.getByTestId('add-store-form')); });
     for (const box of screen.getAllByRole('checkbox')) fireEvent.click(box);
     let release: (v: unknown) => void = () => {};

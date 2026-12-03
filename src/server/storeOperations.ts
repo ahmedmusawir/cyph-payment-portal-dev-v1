@@ -59,6 +59,11 @@ const REFUSAL: Record<string, [ConstructorParameters<typeof StoreRefusal>[0], st
   cutoff_passed: ['store_refused', 'The removal has already taken effect. Contact support to restore this store.'],
   store_not_found: ['not_found', 'Store not found.'],
   transfer_in_progress: ['store_refused', 'This store is part of a support transfer. Contact support.'],
+  // Customer feedback repair (CF-07; Director ruling RB-2): the pharmacy's required details could not be stored, so no
+  // price is offered. "Nothing was charged" is a fact here, not a courtesy: this happens in the quote step, which only
+  // READS the subscription, customer and price from the payment provider; the first charge call in this module is in
+  // settlePayment, reached only after the owner confirms a quote they were given. No quote is given in this case.
+  details_unavailable: ['retry_later', "We can't add a pharmacy right now. Nothing was charged. Try again in a few minutes, or contact support if this continues."],
 };
 function refuse(code: string): never {
   const [c, msg] = REFUSAL[code] ?? ['store_refused', "This store change can't be made right now."];
@@ -113,8 +118,37 @@ const iso = (s: number) => new Date(s * 1000).toISOString();
 const secs = (t: string | null) => (t ? Math.floor(Date.parse(t) / 1000) : NaN);
 
 // ---------------------------------------------------------------- A1 quote
+export interface StoreDetailsInput { address: string; city: string; state: string; zip: string; phone: string; software: string }
 export interface QuoteView { quoteId: string; amountCents: number; currency: 'usd'; periodEnd: string; quoteExpiresAt: string; nextRenewalCents: number; consentCopyVersion: string; storeName: string; npi: string; discountExplanation: string }
-export async function quoteAddStore(userClient: SupabaseClient, input: { storeName: string; npi: string; ncpdp: string | null }): Promise<QuoteView> {
+/**
+ * CF-07 (D-4): store the pharmacy's details on the quote the database just created for this owner. The database checks
+ * the quote is this owner's, unexpired and unused, and applies the signup rules again (0073). Nothing here touches the
+ * amount, the period or the terms.
+ *
+ * FAIL CLOSED (Director ruling RB-2). The details are required. If they cannot be stored, for ANY reason (the function
+ * is missing because migration 0073 is not on this database, the database refused, the call failed or answered something
+ * unexpected), this throws and the caller returns no quote. Without a quote id the owner cannot confirm, so nothing can
+ * be charged. The quote row left behind holds nothing: an NPI hold is created only when a quote is CONFIRMED
+ * (store_operation_claim), so the owner can ask for a new quote at once, and the unused row simply expires.
+ */
+async function saveStoreDetails(quoteId: string, actor: string, d: StoreDetailsInput): Promise<void> {
+  let r: { data: unknown; error: { code?: string } | null };
+  try {
+    r = await admin().rpc('store_quote_set_details', { p_quote: quoteId, p_actor: actor, p_address: d.address, p_city: d.city, p_state: d.state, p_zip: d.zip, p_phone: d.phone, p_software: d.software });
+  } catch (e) { logServer('store details', e); refuse('details_unavailable'); }
+  if (r.error) {
+    const missing = r.error.code === 'PGRST202' || r.error.code === '42883';
+    logServer('store details', new PortalError('configuration', missing ? 'store_quote_set_details missing (migration 0073 not applied)' : `rpc store_quote_set_details ${r.error.code}`));
+    refuse('details_unavailable');
+  }
+  const out = r.data as { saved?: boolean; error?: string; field?: string } | null;
+  if (out?.saved === true) return;
+  if (out?.error === 'invalid_details') throw new PortalError('invalid_input', 'details', { [out.field === 'address' ? 'street' : out.field ?? 'street']: 'Check this field.' });
+  if (out?.error === 'quote_expired' || out?.error === 'quote_used' || out?.error === 'quote_not_found') refuse(out.error);
+  logServer('store details', new PortalError('configuration', 'store_quote_set_details gave an unexpected answer'));
+  refuse('details_unavailable');
+}
+export async function quoteAddStore(userClient: SupabaseClient, input: { storeName: string; npi: string; ncpdp: string | null; details: StoreDetailsInput }): Promise<QuoteView> {
   const ctx = await ownerContext(userClient);
   const b = await liveBinding(ctx, { forAdd: true });
   const local = windowRefusal(b.unitCents, b.periodStart, b.periodEnd, Math.floor(Date.now() / 1000));
@@ -127,6 +161,7 @@ export async function quoteAddStore(userClient: SupabaseClient, input: { storeNa
   if (r.error) refuse(r.error);
   if (!r.quote) refuse(local ?? 'retry_later');
   const q = r.quote as Record<string, string | number>;
+  await saveStoreDetails(String(q.id), ctx.userId, input.details);   // throws unless the details are stored: no quote leaves without them
   return { quoteId: String(q.id), amountCents: Number(q.amount_cents), currency: 'usd', periodEnd: String(q.period_end), quoteExpiresAt: String(q.expires_at),
     nextRenewalCents: Number(q.next_renewal_cents), consentCopyVersion: String(q.terms_version), storeName: String(q.store_name), npi: String(q.npi),
     discountExplanation: String(q.discount_explanation) };
