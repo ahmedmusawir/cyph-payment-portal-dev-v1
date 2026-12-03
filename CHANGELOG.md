@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 2026-12-03 06:50 UTC — [CC] Claude Code
+- **New:** `agent_docs/ACTIONS/CUSTOMER_FEEDBACK_RWO_01/` — README, candidate note (product commit `3665efa`, patch `6d4f681e…779473b`), scope amendment and rulings of 2 and 3 Dec 2026, D-15 contract note (beside `ABM007_FINAL/CONTRACTS/EMAIL_AND_STRIPE.md`, which is not edited), journal, return and patch fingerprints.
+- **New:** `agent_docs/SESSIONS/session_2026-12-02.md`, `agent_docs/SESSIONS/session_2026-12-03.md`; seven `agent_docs/RESPONSES/response_2026-12-0*_cf-rwo01-*.md` (recon, engineering returns 01 to 03, W-1, two Stripe answers).
+- **Reason:** customer feedback repair CUSTOMER_FEEDBACK_RWO_01 (Coach's walkthrough of 1 Dec 2026); records installed on `customer-feedback-01` before the final candidate SHA is taken. No browser run, provider-backed journey, real email or DEV/SCRATCH apply is established; deployment on hold.
+
 ## 2026-11-27 07:18 UTC — [CC] Claude Code
 - **Updated:** `agent_docs/ACTIONS/ABM007_FINAL/EVIDENCE/RWO01/` — add-on A3 note (`RWO01_A3_ENGINEERING_REPORT.md`), `tools/driver_a3.mjs`, `tools/lib_a3.mjs`, step and static-copy tools, measurements, `logs_a3/`, `binding_a3/`, regenerated diffs, lists, staging lists and commit messages.
 - **Updated:** `session_2026-11-27.md`; new response file `agent_docs/RESPONSES/response_2026-11-27_*_rwo01-a3-engineering-return.md`.
