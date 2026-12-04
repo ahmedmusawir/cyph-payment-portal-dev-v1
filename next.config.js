@@ -8,6 +8,9 @@ const nextConfig = {
   },
   output: "standalone",
   reactStrictMode: true,
+  // T1-F-02: the development server's request log prints each request's full address. Never print the email-link
+  // confirmation address, whose query carries the one-time sign-in secret. (Production `next start` writes no request log.)
+  logging: { incomingRequests: { ignore: [/^\/api\/auth\/confirm\?/] } },
   images: {
     remotePatterns: [
       {

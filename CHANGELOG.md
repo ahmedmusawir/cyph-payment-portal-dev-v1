@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 2026-12-03 12:06 UTC — [CC] Claude Code
+- **Updated:** `agent_docs/SESSIONS/session_2026-12-03.md`, `agent_docs/ACTIONS/CUSTOMER_FEEDBACK_RWO_01/JOURNAL.md`; new response files `agent_docs/RESPONSES/response_2026-12-03_151000_cf-rwo01-walk-stack-build-sheet.md` and `agent_docs/RESPONSES/response_2026-12-03_180600_cf-rwo01-rework-01-return.md`.
+- **Reason:** Director walk stack build sheet; Engineer Rework Order 01 (T1-F-01, T1-F-02), repairs left uncommitted for independent QA.
+
 ## 2026-12-03 06:50 UTC — [CC] Claude Code
 - **New:** `agent_docs/ACTIONS/CUSTOMER_FEEDBACK_RWO_01/` — README, candidate note (product commit `3665efa`, patch `6d4f681e…779473b`), scope amendment and rulings of 2 and 3 Dec 2026, D-15 contract note (beside `ABM007_FINAL/CONTRACTS/EMAIL_AND_STRIPE.md`, which is not edited), journal, return and patch fingerprints.
 - **New:** `agent_docs/SESSIONS/session_2026-12-02.md`, `agent_docs/SESSIONS/session_2026-12-03.md`; seven `agent_docs/RESPONSES/response_2026-12-0*_cf-rwo01-*.md` (recon, engineering returns 01 to 03, W-1, two Stripe answers).

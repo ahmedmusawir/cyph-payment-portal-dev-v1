@@ -50,3 +50,10 @@ Append-only. Entries for 2 December 2026 are the journal drafts from each engine
 - **Records:** installed by the Engineer as files; the Director commits them. The final candidate SHA is that records commit.
 - **Not established:** no browser run, no provider-backed journey, no real email, nothing applied to DEV or SCRATCH. One real paid add remains required before release.
 - **Standing rules kept:** deployment ON HOLD. Q2 and Gate D not released. Only a certified `qa/` branch may merge to `main`. F02 stays open.
+
+## 2026-12-03 (evening) Asia/Dhaka — walk stack and Rework 01
+
+- **Walk stack:** built for the Director's walkthrough on the candidate commits; all hand-over checks passed; W-D1 (pharmacy-details save judges quote expiry by real time under a simulated clock) recorded for adjudication.
+- **Rework 01 (Director's exception to the hold, two findings only):** T1-F-01 repaired by moving `cleanName` and its `NAME_MAX` into `src/server/profileName.ts`; the webpack production build that failed now passes. T1-F-02: the request line came from Next's development request log; `logging.incomingRequests.ignore` set in both apps for the confirmation address; production `next start` writes no request line. Real email-link sign-ins and an invitation acceptance completed after the change on a local stack.
+- **Remaining risks reported:** the hosting platform's request log (not determinable from the deployment files); Next's development trace file `.next/dev/trace` records request addresses with their query (development only, kept out of Git and of the image).
+- **State:** repairs uncommitted on `qa/customer-feedback-01` in both checkouts; the QA Executor verifies before anything is committed. Deployment ON HOLD; Q2 Track 2 and Gate D not released.
