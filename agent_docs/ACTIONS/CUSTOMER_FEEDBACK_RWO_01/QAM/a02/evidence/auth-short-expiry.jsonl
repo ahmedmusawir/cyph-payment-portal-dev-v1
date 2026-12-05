@@ -1,0 +1,2 @@
+{"id": "D-4", "case": "short-control", "authLane": "separate local auth", "ttlSeconds": 2, "delayMs": 0, "verification": 200, "sessionIssued": true}
+{"id": "D-4", "case": "short-expired", "authLane": "separate local auth", "ttlSeconds": 2, "delayMs": 4200, "verification": 403, "sessionIssued": false}

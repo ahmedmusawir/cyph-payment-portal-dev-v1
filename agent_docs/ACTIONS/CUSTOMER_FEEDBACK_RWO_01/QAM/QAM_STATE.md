@@ -1,0 +1,40 @@
+2026-12-03T13:49:39+06:00
+a6cb089690138552ba4d62acf3839b984074301de972627a69f1a63b43a2fe7f  ./QA_EXECUTOR_PROMPT_Q2_TRACK_1_KICKOFF_CUSTOMER_FEEDBACK_RWO_01_2026-12-03.md
+f32f1be842ed92cf20c245907765be8a75873609a5fb518e1d01d3f5930487d4  ./QA_LEAD_REVIEW_RETURN_03_AND_Q2_PLAN_V2_CUSTOMER_FEEDBACK_RWO_01_2026-12-03.md
+80739b3ae4bcd839d5dcac3474e4c12c0bd836a35a749b403eb27f434f2b6cd6  ./QA_LEAD_W1_CLEARANCE_AND_Q2_PLAN_AMENDMENT_01_CUSTOMER_FEEDBACK_RWO_01_2026-12-03.md
+export owedbook f2d1b4c3bc2f179045e11598d5d195a5f0202402 3420
+export billing 5d4c4fd0b10809d7749dbdb3a44488407ca03c0f 12841
+
+QA_Q2_TRACK_1 closed at 2026-12-03T14:02:41+06:00
+55 checks. 35 BLOCKED, 2 FAIL, 1 NOT RUN, 14 PASS, 3 RECORDED. Decision: QA Lead adjudication of Q2 Track 1.
+
+## Candidate after Rework 01
+
+Recorded 2026-12-04. Both heads on `qa/customer-feedback-01` match the Q4 content manifests. The checks found zero missing, extra or changed paths.
+
+- OwedBook: `2c1ee17bacd5b8adb130997b50bf54288190acae`
+- Account & Billing: `fabfaea11d73a418d010aa19c555dca3fd7677c4`
+
+## Gate Q and Q5 closeout
+
+- Phase — Gate Q issued, cleanup in progress (2026-12-04T12:47:17+06:00)
+- Gate Q verdict — PASS WITH KNOWN RISK
+- OwedBook — 2c1ee17bacd5b8adb130997b50bf54288190acae
+- Account & Billing — fabfaea11d73a418d010aa19c555dca3fd7677c4
+- Certificate — QAM_CERTIFICATION.md, SHA-256 3d577da783876f4597b0706ba7a4e48d0bdd84d321934030e11992b35fe6bdd0
+
+| Review package | SHA-256 |
+|---|---|
+| HANDOFFS/CUSTOMER_FEEDBACK_RWO_01_Q2_TRACK1_REVIEW_a01.zip | 1fca721ea89fceca7b8d37f0686e70bafbc4d22c8508a4be0c5587530f4ae803 |
+| HANDOFFS/CUSTOMER_FEEDBACK_RWO_01_Q2_TRACK1_REVIEW_a02.zip | 023e8803e18a2e848dfd59eb50c1cbd1e0a87d298e541dce8a04a86642440a5c |
+| HANDOFFS/CUSTOMER_FEEDBACK_RWO_01_Q4_RW01_REVIEW_a01.zip | 46aca209a7475e1987efe3bbf2c2507ace7e593d8ee11d5649173b417911bb7a |
+| HANDOFFS/CUSTOMER_FEEDBACK_RWO_01_Q4_PRODREPROOF_REVIEW_a01.zip | daceb6ea1cc822841ffcc400995cf73b1c6b1b3a4d469a9072f76bae93ad4791 |
+
+- Phase — Gate Q issued, cleanup complete (2026-12-04T12:49:31+06:00). Awaiting QA Lead cleanup acceptance and the Director’s records commit.
+- Cleanup record — QAM_CLEANUP_REPORT.md
+
+## Gate D closeout (revision 2)
+
+- Phase — Gate D issued, PASS WITH FOLLOW-UP; closeout
+- QAM_GATE_D_VERDICT_CUSTOMER_FEEDBACK_RWO_01_2026-12-05.md, SHA-256 314c948b34d1e105e9e9f5d1b361da81371ee1e9e6b5ce16eff0f55324f553fa
+- QAM_CERTIFICATION_AMENDMENT_01_CUSTOMER_FEEDBACK_RWO_01_2026-12-04.md, SHA-256 a04d0109732c2f2b0e79c97c291885b592c4e59ee31e3eb11a6caf4462bc9fa1

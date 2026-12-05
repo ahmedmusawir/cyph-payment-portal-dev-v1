@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 2026-12-05 08:03 UTC — [CC] Claude Code
+- **New:** `agent_docs/ACTIONS/CUSTOMER_FEEDBACK_RWO_01/CUSTOMER_FEEDBACK_RWO_01_GATE_D_SHEET.md`, the accepted Gate D sheet installed byte for byte (SHA-256 `d2688dfb…179c05ad`).
+- **Updated:** `agent_docs/ACTIONS/CUSTOMER_FEEDBACK_RWO_01/JOURNAL.md` (engineering closeout entry: DEV receipts for 0072–0074, deployment as recorded with unverified fields marked, the invitation settings step, the standing warning) and `README.md` (Gate D sheet row, status); `RECOVERY.md` (new top block; history unchanged).
+- **New:** `agent_docs/SESSIONS/session_2026-12-05.md`; `agent_docs/RESPONSES/response_2026-12-05_130500_cf-rwo01-closeout-plan.md` and `response_2026-12-05_*_cf-rwo01-closeout.md`.
+- **Reason:** CUSTOMER_FEEDBACK_RWO_01 Gate D PASS WITH FOLLOW-UP (QA Lead verdict revision 2); engineering closeout, records only, approved by the Director. No product file changed; nothing staged.
+
 ## 2026-12-03 12:06 UTC — [CC] Claude Code
 - **Updated:** `agent_docs/SESSIONS/session_2026-12-03.md`, `agent_docs/ACTIONS/CUSTOMER_FEEDBACK_RWO_01/JOURNAL.md`; new response files `agent_docs/RESPONSES/response_2026-12-03_151000_cf-rwo01-walk-stack-build-sheet.md` and `agent_docs/RESPONSES/response_2026-12-03_180600_cf-rwo01-rework-01-return.md`.
 - **Reason:** Director walk stack build sheet; Engineer Rework Order 01 (T1-F-01, T1-F-02), repairs left uncommitted for independent QA.

@@ -1,0 +1,21 @@
+QA a02 Auth records: 22
+QA a02 dedicated invitation rows: 19
+QA Resume pharmacies: 2
+Mailpit local page count: 12
+LISTEN 0      511    127.0.0.1:5644 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:5645 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:5640 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:5641 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:5642 0.0.0.0:*
+LISTEN 0      5      127.0.0.1:5624 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:5620 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:5621 0.0.0.0:*
+LISTEN 0      5      127.0.0.1:5623 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:3100 0.0.0.0:*
+LISTEN 0      511    127.0.0.1:3101 0.0.0.0:*
+qa-q2-track1-auth
+qa-q2-track1-auth2
+qa-q2-track1-api-old
+qa-q2-track1-api
+qa-q2-track1-mail
+qa-q2-track1-db

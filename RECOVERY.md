@@ -1,5 +1,21 @@
 # Recovery State — cyph-stripe-subscription-portal-v1
 
+## ▶ CUSTOMER_FEEDBACK_RWO_01 — GATE D PASS WITH FOLLOW-UP; ENGINEERING CLOSEOUT RECORDS WRITTEN (updated 2026-12-05, Asia/Dhaka) — read this first
+- **Last action:**
+  - The Engineer wrote the closeout records, records only.
+  - The Gate D sheet is installed byte for byte in `agent_docs/ACTIONS/CUSTOMER_FEEDBACK_RWO_01/` (SHA-256 `d2688dfb…179c05ad`).
+  - The closeout entry is in that folder's `JOURNAL.md`, and `README.md` is updated.
+  - The DEV apply receipts for 0072–0074 were verified: three migrations committed, ledger 74, 108 functions, every preservation comparison equal. The QA Lead accepted these as the closeout confirmation.
+- **Running on alpha:** OwedBook `2c1ee17bacd5b8adb130997b50bf54288190acae` (invitation transport `dedicated`), Account & Billing `fabfaea11d73a418d010aa19c555dca3fd7677c4`. Source: the QA Lead's build-information reads of 5 December. Revision names, times and deploy commands are unverified.
+- **Standing warning:** a plain OwedBook deploy clears the dedicated invitation settings until the deploy file carries them. After every OwedBook deploy, reapply the settings step and read the build information.
+- **Pending:**
+  - The QA Executor installs the verdict, the Gate Q certificate and Amendment 01.
+  - Then the Director makes the closeout commit on `qa/customer-feedback-01` in each repository. Its receipts, records and session and response files are uncommitted.
+  - The `main` route differs between Amendment 01 and verdict revision 2 §6 item 6; that is the Director's decision.
+  - Follow-ups open: GD-1 to GD-4, GD-6, T1-F-03, W-D1, R-2, L-1, N-1, P-1, P-3. GD-2 holds before any real customer data.
+- **Session file:** `agent_docs/SESSIONS/session_2026-12-05.md`. Return: `~/Downloads/CUSTOMER_FEEDBACK_RWO_01_CLOSEOUT_ENGINEER.md`.
+- **Note:** the blocks below are history and were not changed.
+
 ## ▶ ABM007_FINAL — WITH QA, AWAITING ADJUDICATION (updated 2026-11-26 12:44, Asia/Dhaka) — read this first
 - **Last action:** Engineering finished ABM007_FINAL on 24 Nov (E2 complete, final handoff package 04). The Director committed both candidates and created `qa/abm007-final`. QA ran Q1 and Q2.
 - **Where we are:** `Q2 COMPLETE — AWAITING ADJUDICATION` (`agent_docs/ACTIONS/ABM007_FINAL/QAM/QAM_STATE.md`, the current truth). J-c, J-d and J-g are held and BLOCKED.

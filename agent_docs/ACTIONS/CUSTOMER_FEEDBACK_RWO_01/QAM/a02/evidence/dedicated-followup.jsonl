@@ -1,0 +1,5 @@
+{"id": "G-2", "mode": "dev mode", "case": "fresh intended invitee after local Auth wiring correction", "role": true, "loginPath": "/invitations", "invitationStatus": 201, "acceptance": 200, "code": null, "memberships": 1}
+{"id": "G-2", "mode": "dev mode", "case": "fresh intended invitee declines", "loginPath": "/invitations", "decline": 200, "code": null}
+{"id": "D-4", "mode": "dev mode", "case": "newest then older", "replacement": 200, "newest": {"path": "/invitations", "signedIn": true}, "old": {"path": "/auth/link-expired", "signedIn": false}, "invitationStatus": "pending"}
+{"id": "D-6", "mode": "dev mode", "case": "expired invitation before resend", "status": 410, "code": "not_pending"}
+{"id": "E-4", "mode": "dev mode", "baselineStatus": 200, "firstHeaderUpdated": false, "retryHeaderUpdated": true, "warned": true, "profileAndHeaderAfterFault": "true|false", "profileAndHeaderAfterRetry": "true|true"}

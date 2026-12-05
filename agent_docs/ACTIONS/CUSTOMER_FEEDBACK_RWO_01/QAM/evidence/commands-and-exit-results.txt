@@ -1,0 +1,29 @@
+owedbook install exit=0
+owedbook suite exit=0
+Test Suites: 70 passed, 70 total
+Tests:       569 passed, 569 total
+Snapshots:   0 total
+owedbook typecheck exit=0
+owedbook lint exit=0
+✖ 38 problems (0 errors, 38 warnings)
+owedbook build exit=1
+✓ Compiled successfully in 21.6s
+.next/types/app/api/profile/name/route.ts(14,13): error TS2344: Type 'OmitWithTag<typeof import("/home/moose/NEXTJS/CYBER_PHARMA/QA_Q2_TRACK_1/owedbook/src/app/api/profile/name/route"), "GET" | "POST" | "HEAD" | "PATCH" | "DELETE" | "prefetch" | "config" | ... 12 more ... | "PUT", "">' does not satisfy the constraint '{ [x: string]: never; }'.
+  Property 'cleanName' is incompatible with index signature.
+Failed to type check.
+owedbook browser-scan exit=0
+billing install exit=0
+billing suite exit=0
+Test Suites: 42 passed, 42 total
+Tests:       635 passed, 635 total
+Snapshots:   0 total
+billing typecheck exit=0
+billing lint exit=0
+✖ 28 problems (0 errors, 28 warnings)
+billing build exit=0
+✓ Compiled successfully in 20.8s
+billing browser-scan exit=0
+owedbook-main build exit=0
+billing-main build exit=0
+owedbook-alpha build exit=0
+billing-alpha build exit=0

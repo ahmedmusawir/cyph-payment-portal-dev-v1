@@ -1,0 +1,48 @@
+--- store_add_activate baseline
++++ store_add_activate candidate
+@@ -4,7 +4,7 @@
+  SECURITY DEFINER
+  SET search_path TO ''
+ AS $function$
+-declare o public.store_operations%rowtype; a public.accounts%rowtype; v_identity uuid; v_business uuid; v_now timestamptz; t public.store_transfers%rowtype;
++declare o public.store_operations%rowtype; a public.accounts%rowtype; v_identity uuid; v_business uuid; v_now timestamptz; t public.store_transfers%rowtype; q public.store_quotes%rowtype;
+ begin
+  select * into o from public.store_operations x where x.id = p_operation for update;
+  if not found or o.kind <> 'store_add' then return jsonb_build_object('outcome', 'unknown_operation'); end if;
+@@ -28,6 +28,8 @@
+   return jsonb_build_object('outcome', 'attention', 'code', 'quantity_mismatch'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('apbm007a:npi:' || o.npi, 0));
+  v_now := public.billing_now(o.account_id);
++ -- 0073: the details the Owner entered with this quote (all null when none were saved: an older Portal build).
++ select * into q from public.store_quotes x where x.id = o.quote_id;
+  if o.reactivation_business_id is not null then
+   if not exists (select 1 from public.npi_reservations r where r.store_operation_id = o.id and r.npi = o.npi and r.status = 'op_held')
+      or not exists (select 1 from public.store_reactivations r join public.businesses b on b.id = r.business_id where r.business_id = o.reactivation_business_id
+@@ -36,8 +38,13 @@
+    update public.store_operations x set state = 'attention', last_error_code = 'reactivation_state' where x.id = o.id;
+    return jsonb_build_object('outcome', 'attention', 'code', 'reactivation_state'); end if;
+   -- Decision 9: only now, after payment and quantity reconciliation, the original record and its history return.
++  -- 0073 (RB-1): a paid re-add keeps what the Owner typed with this quote. Each stored value is replaced only when the
++  -- quote carries one; a quote without details (an older Portal build) leaves the stored values exactly as they were.
+   update public.businesses b set status = 'active', ownership_ended_at = null, removal_requested_at = null, removal_effective_at = null,
+-    reactivated_at = v_now where b.id = o.reactivation_business_id;
++    reactivated_at = v_now,
++    address = coalesce(q.address, b.address), city = coalesce(q.city, b.city), state = coalesce(q.state, b.state), zip = coalesce(q.zip, b.zip),
++    phone = coalesce(q.phone, b.phone), pharmacy_software_system = coalesce(q.pharmacy_software_system, b.pharmacy_software_system)
++   where b.id = o.reactivation_business_id;
+   insert into public.user_businesses (user_id, business_id, role, is_primary) values (a.owner_user_id, o.reactivation_business_id, 'admin', false)
+    on conflict (user_id, business_id) do update set role = 'admin';
+   update public.npi_reservations r set status = 'consumed' where r.store_operation_id = o.id and r.status = 'op_held';
+@@ -64,8 +71,10 @@
+    return jsonb_build_object('outcome', 'attention', 'code', 'transfer_state'); end if;
+   v_identity := t.pharmacy_id;
+  end if;
+- insert into public.businesses (account_id, pharmacy_id, npi, ncpdp, pharmacy_name, status, date_of_registration, ownership_started_at)
+-  values (o.account_id, v_identity, o.npi, o.ncpdp, o.store_name, 'active', v_now, v_now) returning id into v_business;
++ insert into public.businesses (account_id, pharmacy_id, npi, ncpdp, pharmacy_name, status, date_of_registration, ownership_started_at,
++   address, city, state, zip, phone, pharmacy_software_system)
++  values (o.account_id, v_identity, o.npi, o.ncpdp, o.store_name, 'active', v_now, v_now,
++   q.address, q.city, q.state, q.zip, q.phone, q.pharmacy_software_system) returning id into v_business;
+  insert into public.user_businesses (user_id, business_id, role, is_primary) values (a.owner_user_id, v_business, 'admin', false);
+  update public.npi_reservations r set status = 'consumed' where (r.store_operation_id = o.id and r.status = 'op_held') or (o.transfer_id is not null and r.transfer_id = o.transfer_id and r.status = 'transfer_held');
+  if o.transfer_id is not null then update public.store_transfers x set status = 'completed', buyer_business_id = v_business where x.id = o.transfer_id; end if;

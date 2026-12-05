@@ -1,0 +1,16 @@
+{"id": "C-3", "mode": "dev mode", "case": "database-level removed pharmacy viewed from remaining active pharmacy", "status": 200, "removedRows": 2}
+{"id": "C-3", "mode": "dev mode", "case": "database-level restored pharmacy", "restoredRows": 2}
+{"id": "C-4", "mode": "dev mode", "actor": "owner", "pharmacyAddedRows": 0, "checkoutWordVisible": true}
+{"id": "C-5", "mode": "dev mode", "actor": "owner", "fixture": "stored synthetic audit rows", "defaultCounts": {"Registration completed": 1, "Store removal scheduled": 2, "Store kept (removal cancelled)": 1, "Add pharmacy requested": 0, "Store removed": 2, "QA Scenario Unpaid": 0, "QA Scenario Expired": 1, "QA Scenario Readd": 1}, "expandedRequestVisible": true, "expandedUnpaidVisible": true}
+{"id": "C-6", "mode": "dev mode", "actor": "owner", "defaultStepVisible": false, "expandedStepVisible": true, "expandedOutcomeVisible": true, "pageEdgeReached": false}
+{"id": "C-7", "mode": "dev mode", "actor": "owner", "systemShown": true, "requesterNameShown": true, "allActorTypes": false}
+{"id": "C-4", "mode": "dev mode", "actor": "store admin", "pharmacyAddedRows": 2, "checkoutWordVisible": false}
+{"id": "C-5", "mode": "dev mode", "actor": "store admin", "fixture": "stored synthetic audit rows", "defaultCounts": {"Registration completed": 0, "Store removal scheduled": 2, "Store kept (removal cancelled)": 1, "Add pharmacy requested": 0, "Store removed": 1, "QA Scenario Unpaid": 0, "QA Scenario Expired": 1, "QA Scenario Readd": 1}, "expandedRequestVisible": true, "expandedUnpaidVisible": true}
+{"id": "C-6", "mode": "dev mode", "actor": "store admin", "defaultStepVisible": false, "expandedStepVisible": true, "expandedOutcomeVisible": true, "pageEdgeReached": false}
+{"id": "C-7", "mode": "dev mode", "actor": "store admin", "systemShown": true, "requesterNameShown": true, "allActorTypes": false}
+{"id": "C-5", "mode": "dev mode", "syntheticStoredBefore": "10", "syntheticStoredAfter": "10"}
+{"id": "F-4", "mode": "dev mode", "fixture": "database-level state", "status": 200, "lineCount": 1, "line": "Scheduled to leave your subscription on Dec 10, 2026, 7:25 AM GMT+6. It keeps full access until then and is not billed at the next renewal."}
+{"id": "F-5", "mode": "dev mode", "timezone": "UTC", "display": "Dec 3, 2026, 8:58 AM UTC", "timezoneLabel": true}
+{"id": "F-5", "mode": "dev mode", "timezone": "America/Los_Angeles", "display": "Dec 3, 2026, 12:58 AM PST", "timezoneLabel": true}
+{"id": "F-5", "mode": "dev mode", "timezone": "Asia/Dhaka", "display": "Dec 3, 2026, 2:58 PM GMT+6", "timezoneLabel": true}
+{"id": "F-2", "mode": "dev mode", "fixture": "actual local membership removed by database fixture", "explanationBefore": 0, "explanationAfter": 1}

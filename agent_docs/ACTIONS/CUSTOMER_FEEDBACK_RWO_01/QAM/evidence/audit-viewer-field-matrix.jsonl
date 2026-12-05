@@ -1,0 +1,10 @@
+{"viewer": "owner A", "store": 1, "expectedAllowed": true, "allowed": true, "rows": 7, "stores": ["000001", "000002"], "checkoutRows": 1, "requesterNamePresent": true, "requesterEmailPresent": true, "errorPresent": true, "pharmacyAddedRows": 2}
+{"viewer": "owner A", "store": 2, "expectedAllowed": true, "allowed": true, "rows": 7, "stores": ["000001", "000002"], "checkoutRows": 1, "requesterNamePresent": true, "requesterEmailPresent": true, "errorPresent": true, "pharmacyAddedRows": 2}
+{"viewer": "owner A", "store": 3, "expectedAllowed": true, "allowed": true, "rows": 2, "stores": ["000003"], "checkoutRows": 0, "requesterNamePresent": false, "requesterEmailPresent": false, "errorPresent": false, "pharmacyAddedRows": 1}
+{"viewer": "owner B", "store": 3, "expectedAllowed": true, "allowed": true, "rows": 3, "stores": ["000003"], "checkoutRows": 0, "requesterNamePresent": false, "requesterEmailPresent": false, "errorPresent": false, "pharmacyAddedRows": 1}
+{"viewer": "owner B", "store": 1, "expectedAllowed": false, "allowed": false, "permissionDenied": true}
+{"viewer": "store admin", "store": 1, "expectedAllowed": true, "allowed": true, "rows": 4, "stores": ["000001"], "checkoutRows": 0, "requesterNamePresent": true, "requesterEmailPresent": false, "errorPresent": false, "pharmacyAddedRows": 1}
+{"viewer": "store admin", "store": 2, "expectedAllowed": false, "allowed": false, "permissionDenied": true}
+{"viewer": "member", "store": 1, "expectedAllowed": false, "allowed": false, "permissionDenied": true}
+{"viewer": "foreign owner", "store": 1, "expectedAllowed": false, "allowed": false, "permissionDenied": true}
+{"viewer": "signed out", "store": 1, "expectedAllowed": false, "allowed": false, "permissionDenied": true}

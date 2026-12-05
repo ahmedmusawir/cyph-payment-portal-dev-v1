@@ -1,0 +1,27 @@
+--- audit_detail baseline
++++ audit_detail candidate
+@@ -7,7 +7,8 @@
+  select case p_table
+   when 'store_invitations' then jsonb_strip_nulls(jsonb_build_object('email', coalesce(p_new->>'email', p_old->>'email'), 'role', coalesce(p_new->>'role', p_old->>'role'),
+     'status_from', p_old->>'status', 'status_to', p_new->>'status', 'reason', p_new->>'status_reason',
+-    'sent', case when p_action = 'update' and (p_new->>'dispatch_attempts') is distinct from (p_old->>'dispatch_attempts') then true end))
++    'sent', case when p_action = 'update' and (p_new->>'dispatch_attempts') is distinct from (p_old->>'dispatch_attempts') then true end,
++    'invited_by', coalesce(p_new->>'inviter_user_id', p_old->>'inviter_user_id')))
+   when 'user_businesses' then jsonb_strip_nulls(jsonb_build_object('user_id', coalesce(p_new->>'user_id', p_old->>'user_id'), 'role_from', p_old->>'role', 'role_to', p_new->>'role'))
+   when 'businesses' then jsonb_strip_nulls(jsonb_build_object('store', coalesce(p_new->>'pharmacy_name', p_old->>'pharmacy_name'),
+     'status_from', p_old->>'status', 'status_to', p_new->>'status',
+@@ -17,7 +18,13 @@
+     'cancel_from', p_old->>'cancel_at_period_end', 'cancel_to', p_new->>'cancel_at_period_end',
+     'quantity_from', p_old->>'quantity', 'quantity_to', p_new->>'quantity'))
+   when 'store_operations' then jsonb_strip_nulls(jsonb_build_object('kind', coalesce(p_new->>'kind', p_old->>'kind'), 'store', coalesce(p_new->>'store_name', p_old->>'store_name'),
+-    'state_from', p_old->>'state', 'state_to', p_new->>'state'))
++    'state_from', p_old->>'state', 'state_to', p_new->>'state',
++    'requested_by', coalesce(p_new->>'actor_user_id', p_old->>'actor_user_id'),
++    'effective_at', case when coalesce(p_new->>'kind', p_old->>'kind') in ('store_removal', 'store_removal_undo') then coalesce(p_new->>'period_end', p_old->>'period_end') end,
++    'error', case when (p_new->>'state') is distinct from (p_old->>'state') then p_new->>'last_error_code' end))
++  when 'checkout_operations' then jsonb_strip_nulls(jsonb_build_object('status_from', p_old->>'status', 'status_to', p_new->>'status',
++    'error', case when (p_new->>'status') is distinct from (p_old->>'status') then p_new->>'last_error_code' end,
++    'requested_by', coalesce(p_new->>'owner_user_id', p_old->>'owner_user_id')))
+   else '{}'::jsonb end;
+ $function$
+ 

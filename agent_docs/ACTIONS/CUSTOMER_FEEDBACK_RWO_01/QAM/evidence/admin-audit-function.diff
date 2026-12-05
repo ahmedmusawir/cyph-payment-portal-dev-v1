@@ -1,0 +1,54 @@
+--- admin_audit baseline
++++ admin_audit candidate
+@@ -15,23 +15,45 @@
+    'table_name', s.table_name, 'row_id', s.row_id, 'action', s.action, 'context', s.context,
+    'actor', case when s.actor_user_id is null then null else jsonb_build_object('name', ap.full_name, 'email', ap.email) end,
+    'actor_kind', case when s.actor_user_id is not null then 'person' when s.actor_role = 'service_role' then 'system' else 'unknown' end,
+-   'detail', s.detail
++   'requester', case when rp.id is null or (not owner_access and s.table_name = 'checkout_operations') then null
++                     else jsonb_build_object('name', rp.full_name, 'email', case when owner_access then rp.email end) end,
++   'detail', (case when owner_access then s.detail
++                   when s.table_name = 'checkout_operations' then '{}'::jsonb
++                   else s.detail - 'error' - 'requested_by' - 'invited_by' end)
+      || case when s.detail ? 'user_id' then jsonb_strip_nulls(jsonb_build_object('person_name', mp.full_name, 'person_email', mp.email)) else '{}'::jsonb end
++     || case when s.table_name = 'businesses' and s.action = 'insert' and (
++               (owner_access and exists (select 1 from public.checkout_operations c where c.business_id = s.business_id and c.status = 'provisioned'))
++               or exists (select 1 from public.store_operations o where o.business_id = s.business_id and o.kind = 'store_add' and o.state = 'activated'
++                          and o.reactivation_business_id is null))
++             then jsonb_build_object('via_operation', true)
++             when s.table_name = 'businesses' and s.action = 'update' and (s.detail ? 'removal_changed')
++               and exists (select 1 from public.store_operations o where o.business_id = s.business_id and o.kind in ('store_removal', 'store_removal_undo')
++                           and o.state = 'completed' and o.closed_at = s.occurred_at)
++             then jsonb_build_object('via_operation', true)
++             when s.table_name = 'businesses' and s.action = 'update' and s.detail->>'status_from' = 'removed' and s.detail->>'status_to' = 'active'
++               and exists (select 1 from public.store_operations o where o.reactivation_business_id = s.business_id and o.kind = 'store_add'
++                           and o.state = 'activated' and o.activated_at = s.occurred_at)
++             then jsonb_build_object('via_operation', true)
++             else '{}'::jsonb end
+   ) order by s.id desc), '[]'::jsonb) into result
+  from (
+   select a.id, a.occurred_at, a.actor_user_id, a.actor_role, a.business_id, a.table_name, a.row_id, a.action, a.context,
+          public.audit_detail(a.table_name, a.action, a.old_data, a.new_data) detail
+   from public.audit_logs a where a.id <= snapshot_id and (p_before is null or a.id < p_before)
+    and (p_include_reads or a.action <> 'read_page')
+-   and ((not owner_access and a.business_id = p_business_id) or (owner_access and (
+-    a.business_id in (select b.id from public.businesses b where b.account_id = acct and public.store_is_live(b.id))
++   and ((not owner_access and a.business_id = p_business_id and a.table_name <> 'checkout_operations') or (owner_access and (
++    a.business_id in (select b.id from public.businesses b where b.account_id = acct)
+     or (a.business_id is null and a.table_name = 'accounts' and a.row_id = acct::text)
+-    or (a.business_id is null and a.table_name = 'subscriptions' and (a.new_data->>'account_id' = acct::text or a.old_data->>'account_id' = acct::text)))))
++    or (a.business_id is null and a.table_name = 'subscriptions' and (a.new_data->>'account_id' = acct::text or a.old_data->>'account_id' = acct::text))
++    or (a.business_id is null and a.table_name = 'store_operations' and exists (select 1 from public.store_operations o
++          where o.id::text = a.row_id and o.account_id = acct)))))
+   order by a.id desc limit p_limit) s
+  left join public.profiles ap on ap.id = s.actor_user_id
+- left join public.profiles mp on mp.id = (case when s.detail->>'user_id' ~ '^[0-9a-f-]{36}$' then (s.detail->>'user_id')::uuid end);
++ left join public.profiles mp on mp.id = (case when s.detail->>'user_id' ~ '^[0-9a-f-]{36}$' then (s.detail->>'user_id')::uuid end)
++ left join public.profiles rp on rp.id = (case when coalesce(s.detail->>'requested_by', s.detail->>'invited_by') ~ '^[0-9a-f-]{36}$'
++                                               then coalesce(s.detail->>'requested_by', s.detail->>'invited_by')::uuid end);
+  insert into public.audit_logs (actor_user_id, actor_role, business_id, table_name, action, context)
+  values (auth.uid(), 'authenticated', p_business_id, 'audit_logs', 'read_page', jsonb_build_object('fn', 'admin_audit', 'account_id', acct, 'snapshot_id', snapshot_id));
+- return jsonb_build_object('rows', result, 'snapshot_id', snapshot_id);
++ return jsonb_build_object('rows', result, 'snapshot_id', snapshot_id, 'detail_version', 2);
+ end $function$
+ 

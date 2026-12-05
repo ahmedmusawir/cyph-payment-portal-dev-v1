@@ -1,0 +1,13 @@
+{
+ "self_test": "PASS",
+ "patterns": 29,
+ "results": {
+  "every_pattern_in_a_browser_file_is_caught": true,
+  "public_text_only_is_clean": true,
+  "ob_one_library_file_is_the_only_excuse": true,
+  "pp_library_file_is_not_excused": true,
+  "ob_a_second_file_is_not_excused_even_beside_the_library": true,
+  "ob_a_single_non_library_file_is_not_excused": true,
+  "ob_the_library_excuse_covers_nothing_else": true
+ }
+}

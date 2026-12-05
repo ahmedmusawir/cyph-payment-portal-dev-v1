@@ -1,0 +1,19 @@
+{"id": "C-6", "mode": "dev mode", "case": "page-edge fixture with 49 newer read rows", "actor": "owner", "defaultCount": 1, "expandedCount": 0, "olderAvailable": true, "afterOlder": 2}
+{"id": "C-8", "mode": "dev mode", "case": "older events and category selection", "actor": "owner", "olderAvailable": true, "afterOlder": 2, "billingFilterExcludesStore": true}
+{"id": "C-6", "mode": "dev mode", "case": "page-edge fixture with 49 newer read rows", "actor": "admin", "defaultCount": 1, "expandedCount": 0, "olderAvailable": true, "afterOlder": 2}
+{"id": "C-8", "mode": "dev mode", "case": "older events and category selection", "actor": "admin", "olderAvailable": true, "afterOlder": 2, "billingFilterExcludesStore": true}
+{"id": "F-3", "mode": "dev mode", "status": 200, "historyTitle": false, "personEmailOnceChecked": false, "sendHelp": false}
+{"id": "F-1", "mode": "dev mode", "case": "additional typed address", "who": "member", "path": "/admin-portal/stores/000001", "landed": "/admin-portal/stores/000001", "clearDenial": true, "storeNameVisible": false}
+{"id": "F-1", "mode": "dev mode", "case": "additional typed address", "who": "member", "path": "/admin-portal/stores/000001/invite", "landed": "/admin-portal/stores/000001/invite", "clearDenial": true, "storeNameVisible": false}
+{"id": "F-1", "mode": "dev mode", "case": "additional typed address", "who": "removal", "path": "/admin-portal/stores/000001", "landed": "/admin-portal/stores/000001", "clearDenial": true, "storeNameVisible": false}
+{"id": "F-1", "mode": "dev mode", "case": "additional typed address", "who": "removal", "path": "/admin-portal/stores/000001/invite", "landed": "/admin-portal/stores/000001/invite", "clearDenial": true, "storeNameVisible": false}
+{"id": "F-1", "mode": "dev mode", "case": "additional typed address", "who": "signedOut", "path": "/admin-portal/stores/000001", "landed": "/auth", "clearDenial": true, "storeNameVisible": false}
+{"id": "F-1", "mode": "dev mode", "case": "additional typed address", "who": "signedOut", "path": "/admin-portal/stores/000001/invite", "landed": "/auth", "clearDenial": true, "storeNameVisible": false}
+{"id": "G-4", "mode": "dev mode", "app": "OwedBook", "path": "/profile", "status": 200, "title": "OwedBook · Pharmacy Books", "horizontalOverflow": false}
+{"id": "G-4", "mode": "dev mode", "app": "OwedBook", "path": "/admin-portal", "status": 200, "title": "OwedBook · Pharmacy Books", "horizontalOverflow": false}
+{"id": "G-4", "mode": "dev mode", "app": "OwedBook", "path": "/admin-portal/audit", "status": 200, "title": "OwedBook · Pharmacy Books", "horizontalOverflow": false}
+{"id": "G-4", "mode": "dev mode", "app": "OwedBook", "path": "/admin-portal/billing", "status": 200, "title": "OwedBook · Pharmacy Books", "horizontalOverflow": false}
+{"id": "G-4", "mode": "dev mode", "app": "OwedBook", "path": "/admin-portal/stores/000001", "status": 200, "title": "OwedBook · Pharmacy Books", "horizontalOverflow": false}
+{"id": "G-4", "mode": "production", "app": "Account & Billing", "path": "/dashboard", "status": 200, "title": "Your account — Pharmacy Books", "horizontalOverflow": false}
+{"id": "G-4", "mode": "production", "app": "Account & Billing", "path": "/billing", "status": 200, "title": "Billing — Pharmacy Books", "horizontalOverflow": false}
+{"id": "G-4", "mode": "production", "app": "Account & Billing", "path": "/stores/add", "status": 200, "title": "Add a pharmacy — Pharmacy Books", "horizontalOverflow": false}

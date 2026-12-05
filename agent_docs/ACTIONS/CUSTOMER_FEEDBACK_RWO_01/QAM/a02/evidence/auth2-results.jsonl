@@ -1,0 +1,4 @@
+{"id": "E-9", "lane": "separate local auth", "case": "long", "status": 200, "storedProfileCountNameLengthHasControls": "1|5000|f"}
+{"id": "E-9", "lane": "separate local auth", "case": "control", "status": 200, "storedProfileCountNameLengthHasControls": "1|7|t"}
+{"id": "E-9", "lane": "separate local auth", "case": "missing", "status": 200, "storedProfileCountNameLengthHasControls": "1|-1|f"}
+{"id": "E-7", "lane": "separate local auth", "case": "default-confirmation-before-click", "updateStatus": 200, "emailChangedPendingOriginalProfile": "false|true|true", "appDownstreamChecked": false}

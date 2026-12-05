@@ -57,3 +57,64 @@ Append-only. Entries for 2 December 2026 are the journal drafts from each engine
 - **Rework 01 (Director's exception to the hold, two findings only):** T1-F-01 repaired by moving `cleanName` and its `NAME_MAX` into `src/server/profileName.ts`; the webpack production build that failed now passes. T1-F-02: the request line came from Next's development request log; `logging.incomingRequests.ignore` set in both apps for the confirmation address; production `next start` writes no request line. Real email-link sign-ins and an invitation acceptance completed after the change on a local stack.
 - **Remaining risks reported:** the hosting platform's request log (not determinable from the deployment files); Next's development trace file `.next/dev/trace` records request addresses with their query (development only, kept out of Git and of the image).
 - **State:** repairs uncommitted on `qa/customer-feedback-01` in both checkouts; the QA Executor verifies before anything is committed. Deployment ON HOLD; Q2 Track 2 and Gate D not released.
+
+## 2026-12-05 Asia/Dhaka — Gate D PASS WITH FOLLOW-UP; engineering closeout records
+
+- **Verdict:** QA Lead's Gate D verdict, revision 2, 5 December: **PASS WITH FOLLOW-UP.** The accepted Gate D sheet is installed byte for byte beside this journal as `CUSTOMER_FEEDBACK_RWO_01_GATE_D_SHEET.md` (SHA-256 `d2688dfb2e58a5d956b1ef02c48579cc4500c0abff6769147e914723179c05ad`, equal to the Downloads source). The QA Executor installs the verdict, the Gate Q certificate and Amendment 01 in `QAM/`.
+- **DEV apply of 0072–0074.** The receipts are in OwedBook, in `agent_docs/ACTIONS/APBM-007B-CYBER-PHARMA/EVIDENCE/apply/dev-apply-0072-0074/`: 8 files, untracked until the closeout commit. The QA Lead accepted these findings as the confirmation required for closeout.
+  - `forward-apply-1796372108215.json`: status PASS. It committed `0072_customer_feedback_audit_requester.sql`, `0073_customer_feedback_store_details.sql` and `0074_customer_feedback_profile_name.sql`, from 14:14:56 to 14:15:08 on 4 December.
+  - `guard-post.json`: ledger 74, an unchanged ordered prefix, last 0074. Every one of the 12 `preservation_equal` comparisons is true. No table lacks row security. `test_context_enable_on_dev` was refused (42501). There is one deployment identity.
+  - `catalog-after.json` (byte-identical to `catalog.json`): 108 functions, 34 tables, 14 policies, ledger 74. The 5 new functions are the five the deployment bundle names, and none was removed. `catalog-before.json`: 103 functions, with the fingerprint of DEV's post-0071 state (`849b7699…`).
+  - `compat-rolled-back.json`: no scope differences. Members 21 equal the expected 21. Every tally is `ok`.
+  - `guard-preflight.json`: ledger 71; the inventory equals the manifest (74). `ready` false and `ledger_0001_0060_unchanged` false are by design (bundle §1.6 2b). They were equally false at the 0070 and 0071 applies.
+  - `migration-inventory.json`: equal to the bundle's expected 74-entry manifest (`310767f1…d873`). The 0072–0074 hashes equal the committed files.
+  - No stop condition (S-1 to S-9) was met.
+  - Not kept: console output (the three `Committed` lines and the `dev-verify` lines). The receipts above carry the same results.
+  - Local secret scan of the folder: clean. The only hits are Postgres grant entries naming the `service_role` role.
+- **Deployment, as recorded:**
+  - *Verified, from the QA Lead's build-information reads of 5 December:* OwedBook reports revision `2c1ee17bacd5b8adb130997b50bf54288190acae` with invitation transport `dedicated`. Account & Billing reports revision `fabfaea11d73a418d010aa19c555dca3fd7677c4`. Both equal the Gate Q certificate.
+  - *Verified, from the Director's Gate D observations in the sheet:*
+    - Session 1, 4 December: sign-in, new registration and paid activation. The Stripe checkout-completion delivery is at 15:32.
+    - Session 2, 5 December: the dedicated Member invitation was sent at 10:58 and accepted at 11:01; the Store admin invitation was sent at 11:05 and accepted at 11:07. Each named the pharmacy, role and inviter.
+    - The paid add of Pharmacy 02 went through at 11:15 and kept its details.
+    - A removal was scheduled and then undone.
+    - The Stripe webhook deliveries answered HTTP 200.
+  - *Verified, from the Director's decisions of 4 December in Amendment 01:*
+    - The DEV migration risk is accepted, including that no restore is proven.
+    - OwedBook gets its own mail key.
+    - The default sender is used, subject to its domain being verified in the same mail account.
+    - Alpha is kept quiet from the start of the migration until the smoke checks pass, and the customer tester is told first.
+    - Both `main` branches are fast-forwarded to the certified SHAs.
+  - *Unverified:*
+    - Deployment times and order.
+    - Cloud Run revision names, build IDs, artifact IDs and image digests.
+    - The commands run and their output.
+    - The revisions running before the deploy (the rollback targets).
+    - The name of OwedBook's mail-key secret and its access grant.
+    - The settings command used, and which settings were set.
+    - Verification of the sender domain.
+    - The results of the after-deploy smoke checks.
+    - Whether alpha was kept quiet and the tester told.
+    - The `main` fast-forwards (see below).
+- **Invitation settings step:**
+  - The committed deploy file does not carry the dedicated invitation settings. `cloudbuild.yaml:101` mounts only `SUPABASE_SECRET_KEY`. `cloudbuild.yaml:102` sets neither `INVITATION_TRANSPORT` nor the mail key, and neither does `stark-deploy.yaml`.
+  - The dedicated invitation email is therefore a separate settings step on `cyph-v1-owedbook-alpha` after the deploy: OwedBook's mail key as `RESEND_API_KEY`, and `INVITATION_TRANSPORT=dedicated`. The build information is then read for `"invitationTransport":"dedicated"`.
+  - The prepared form of the step is in deployment bundle §3.3 (a). How it was actually run is unverified. Its result on the current alpha revision is verified by the build-information read and by the dedicated invitations of 5 December.
+- **Standing warning:**
+  - A plain OwedBook deploy (`./deploy.sh`) clears the invitation settings until the deploy file carries them. The deploy's `--set-env-vars` and `--set-secrets` (`cloudbuild.yaml:101-102`) replace the service's whole lists, and invitations quietly fall back to the generic sign-in email.
+  - Repeat the settings step after every OwedBook deploy, and read the build information.
+  - A traffic rollback to an older revision also restores that revision's settings.
+  - The permanent fix is a deploy-file change. That is outside this certified candidate and needs its own release and QA.
+- **Open at closeout:**
+  - GD-1: Login offers no Subscribe.
+  - GD-2 / R-1: request log. Accepted for alpha with test data only, and it holds before any real customer data.
+  - GD-3 / T1-F-04: unpaid add.
+  - GD-4: Billing notice while a removal is pending.
+  - GD-6: the customer tester's pharmacy details. This is the Director's decision.
+  - Period-end removal and re-add: not run, by plan.
+  - Gate Q follow-ups: T1-F-03, W-D1, R-2, L-1, N-1, P-1, P-3.
+- **Closeout commit (Director):**
+  - Records only, on `qa/customer-feedback-01` in each repository.
+  - It takes the DEV receipt folder (OwedBook), the Gate D sheet, these records, the 4 and 5 December session and response files, and the QA Executor's records.
+  - *Two instructions differ, and this record does not resolve them:* Amendment 01 fast-forwards both `main` branches to the certified SHAs. Verdict revision 2 §6 item 6 sends OwedBook to `main` by pull request and Account & Billing by fast-forward, after the closeout commit.
+  - The Engineer staged and committed nothing.

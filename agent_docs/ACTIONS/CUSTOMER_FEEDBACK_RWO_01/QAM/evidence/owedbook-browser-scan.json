@@ -1,0 +1,42 @@
+{
+ "app": "ob",
+ "static": "/home/moose/NEXTJS/CYBER_PHARMA/QA_Q2_TRACK_1/owedbook/.next/static",
+ "browser_files": 101,
+ "patterns": 29,
+ "clean": true,
+ "unexpected": {},
+ "excused_library_file": {
+  "generateLink": [
+   "chunks/8384-53628298fcc0425b.js"
+  ]
+ },
+ "planted": {
+  "added": [
+   "chunks/PLANTED-invitation-mail.js",
+   "chunks/PLANTED-leaked-value.js",
+   "chunks/PLANTED-third-module.js"
+  ],
+  "clean": false,
+  "caught_files": [
+   "chunks/PLANTED-invitation-mail.js",
+   "chunks/PLANTED-leaked-value.js",
+   "chunks/PLANTED-third-module.js"
+  ],
+  "unexpected": {
+   "generateLink": [
+    "chunks/8384-53628298fcc0425b.js",
+    "chunks/PLANTED-third-module.js"
+   ],
+   "RESEND_API_KEY": [
+    "chunks/PLANTED-invitation-mail.js"
+   ],
+   "api.resend.com": [
+    "chunks/PLANTED-invitation-mail.js"
+   ],
+   "re_CANARY7f3a9": [
+    "chunks/PLANTED-leaked-value.js"
+   ]
+  }
+ },
+ "planted_violations_caught": true
+}
